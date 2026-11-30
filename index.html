@@ -477,6 +477,13 @@
   .why ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .why li { padding: 4px 10px; border-left: 3px solid var(--bad-soft); background: var(--surface-2); border-radius: 0 8px 8px 0; line-height: 1.45; }
   .why li b { color: var(--bad); margin-right: 4px; }
+  .sent-list { display: grid; gap: 10px; }
+  .sent-it { border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 10px; padding: 10px 14px; background: var(--surface); }
+  .sent-it.no { border-left-color: var(--bad); }
+  .sent-hd { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+  .sent-hd .cue-s { margin: 0; font-size: 14px; }
+  .sent-row { margin-top: 6px; }
+  .sent-lb { display: block; font: 700 11px var(--font-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 2px; }
   .errs-s { margin-top: 6px; font-size: 12.5px; color: var(--ink-2); }
   .errs-s > span { display: block; font: 700 10.5px var(--font-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--bad); margin-bottom: 2px; }
   .errs-s p { margin: 3px 0; padding-left: 8px; border-left: 2px solid var(--bad-soft); }
@@ -783,9 +790,11 @@ const sentMark = got => Math.round(sentScore(got) / sentAll().length * 20 * 4) /
 function errList(x) {   // common wrong versions with the reason (teacher 21/11)
   return x.errs && x.errs.length ? `<div class="errs-s"><span>Common mistakes</span>${x.errs.map(e => `<p><b>✗ ${esc(e[0])}</b> ${esc(e[1])}</p>`).join('')}</div>` : '';
 }
-function sentRows(got) {
-  return TEST.writing.t2.parts.map(P => `<h3 style="margin:14px 0 6px">${esc(P.title)}</h3><div class="tbl-wrap"><table class="tm sent-tbl"><thead><tr><th>#</th><th>Your sentence</th><th>Model answer</th></tr></thead><tbody>${P.items.map(x => { const a = got[P.key + '-' + x.n] || '', ok = sentOk(x, a);
-    return `<tr class="${ok ? 'ok' : 'no'}"><td class="num"><b>${x.n}</b> ${ok ? '<span class="chip gd">✓</span>' : '<span class="chip or">✗</span>'}</td><td>${a ? esc(a) : '<i>(empty)</i>'}<div class="cue-s">${esc(x.cue || x.orig)}</div></td><td>${esc(x.model)}<div class="why-s">${esc(x.why)}</div>${errList(x)}</td></tr>`; }).join('')}</tbody></table></div>`).join('');
+function sentRows(got) {   // stacked, one sentence per block (teacher 30/11): task → your sentence → model → note → mistakes
+  return TEST.writing.t2.parts.map(P => `<h3 style="margin:14px 0 6px">${esc(P.title)}</h3><div class="sent-list">${P.items.map(x => { const a = got[P.key + '-' + x.n] || '', ok = sentOk(x, a);
+    return `<div class="sent-it ${ok ? 'ok' : 'no'}"><div class="sent-hd"><b>${x.n}</b> ${ok ? '<span class="chip gd">✓</span>' : '<span class="chip or">✗</span>'} <span class="cue-s">${esc(x.cue || x.orig)}</span></div>
+      <div class="sent-row"><span class="sent-lb">Your sentence</span><div>${a ? esc(a) : '<i>(empty)</i>'}</div></div>
+      <div class="sent-row"><span class="sent-lb">Model answer</span><div><b>${esc(x.model)}</b><div class="why-s">${esc(x.why)}</div>${errList(x)}</div></div></div>`; }).join('')}</div>`).join('');
 }
 function sentResults(got) {
   const n = sentScore(got);
